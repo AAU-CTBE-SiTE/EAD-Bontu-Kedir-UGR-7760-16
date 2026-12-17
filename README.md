@@ -78,10 +78,12 @@ Base URL: `http://localhost:8081/api/orders`
 Actuator health endpoint:
 
 `http://localhost:8081/actuator/health`
+<img width="960" height="540" alt="image" src="https://github.com/user-attachments/assets/ab2bbf7c-f89f-4e73-9c89-fffa70235f1b" />
 
 Spring Boot Admin dashboard:
 
 `http://localhost:8888`
+<img width="845" height="259" alt="image" src="https://github.com/user-attachments/assets/52c650f9-a66e-4e5c-b17e-e83308eb5cff" />
 
 ## Running the Applications
 
@@ -92,6 +94,9 @@ Spring Boot Admin dashboard:
 5. Run OrderService.
 6. Open the Admin dashboard to monitor OrderService.
 7. Test the REST endpoints using Postman or IntelliJ HTTP Client.
+
+
+
 
 ## Author
 
