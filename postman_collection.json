@@ -1,0 +1,80 @@
+{
+ "info": {
+  "name": "EAD Lab 12",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "item": [
+  {
+   "name": "Customers",
+   "request": {
+    "method": "GET",
+    "url": "http://localhost:8080/api/customers"
+   }
+  },
+  {
+   "name": "Orders",
+   "request": {
+    "method": "GET",
+    "url": "http://localhost:8080/api/orders"
+   }
+  },
+  {
+   "name": "Products",
+   "request": {
+    "method": "GET",
+    "url": "http://localhost:8080/api/products"
+   }
+  },
+  {
+   "name": "How many orders does customer 101 have?",
+   "request": {
+    "method": "POST",
+    "url": "http://localhost:8080/api/ai/ask",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"question\": \"How many orders does customer 101 have?\"}"
+    }
+   }
+  },
+  {
+   "name": "What has customer 102 ordered?",
+   "request": {
+    "method": "POST",
+    "url": "http://localhost:8080/api/ai/ask",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"question\": \"What has customer 102 ordered?\"}"
+    }
+   }
+  },
+  {
+   "name": "Who orders what?",
+   "request": {
+    "method": "POST",
+    "url": "http://localhost:8080/api/ai/ask",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"question\": \"Who orders what?\"}"
+    }
+   }
+  }
+ ]
+}

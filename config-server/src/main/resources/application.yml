@@ -1,0 +1,12 @@
+server:
+  port: 8888
+spring:
+  application:
+    name: config-server
+  cloud:
+    config:
+      server:
+        git:
+          uri: ${CONFIG_GIT_URI:https://github.com/AAU-CTBE-SiTE/EAD-project-bontu-kedir-ugr-7760-16-config.git}
+          default-label: main
+          clone-on-start: true
