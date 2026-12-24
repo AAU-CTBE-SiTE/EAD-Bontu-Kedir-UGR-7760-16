@@ -28,6 +28,10 @@ Services: customer (8081), order (8082), product (8083), AI Q&A (8084).
 - Import `postman_collection.json` into Postman
 - Expected: customer 101 has 2 orders (3 items); customer 102 ordered Samsung 29.
   The model's wording varies; compare it with the `facts` field.
+images
+<img width="960" height="540" alt="image" src="https://github.com/user-attachments/assets/9e41a351-026a-44a1-9e9f-7188d8e37d58" />
+and postman test <img width="960" height="504" alt="image" src="https://github.com/user-attachments/assets/8f1d6954-8fb4-4018-811b-473ffb43a14b" />
+
 
 ## Stop
 Close the service windows.
