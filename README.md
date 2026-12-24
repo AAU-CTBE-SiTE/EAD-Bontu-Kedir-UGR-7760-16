@@ -2,118 +2,74 @@
 
 ## Overview
 
-A REST API that sends a question to a language model running locally in Ollama and returns the answer as JSON. It uses no cloud AI service or API key.
-
-## Lecturer's requirements
-
-1. Run and test an Ollama model independently of Spring.
-2. Create a Spring Boot project with the Spring AI Ollama starter.
-3. Explain `ChatModel`, `OllamaChatModel`, `ChatClient` and auto-configuration.
-4. Build a `ChatClient`-backed service using constructor injection.
-5. Expose it through a REST endpoint and test it with Postman or curl.
-
-## Learning objectives
-
-- Run a local model with Ollama
-- Integrate it with Spring Boot through Spring AI
-- Understand `ChatModel`, `OllamaChatModel`, `ChatClient`, auto-configuration and dependency injection
-- Expose and test a REST endpoint
+A Spring Boot REST API that sends questions to a locally running Ollama language model and returns AI-generated answers as JSON. It does not require a cloud AI service or API key.
 
 ## Technologies
 
-| Tool | Version |
-|---|---|
-| Java | 25 |
-| Spring Boot | 4.2.0 |
-| Spring AI | 2.1.0 |
-| Maven (through Maven Wrapper) | 3.9.16 |
-| Ollama with `qwen2.5:0.5b` | Local install |
+- Java
+- Spring Boot 4.2.0
+- Spring AI 2.1.0
+- Maven Wrapper
+- Ollama with `qwen2.5:0.5b`
 
-## Architecture and request flow
+## How It Works
 
-```text
-Postman or curl
-  -> AiController     HTTP, JSON and validation
-  -> AiService        asks the question
-  -> ChatClient       fluent Spring AI API
-  -> OllamaChatModel  Ollama implementation of ChatModel
-  -> Ollama server    http://localhost:11434
-  -> local model
-```
+1. A client sends a question to the REST API.
+2. `AiController` receives and validates the request.
+3. `AiService` sends the question through Spring AI's `ChatClient`.
+4. `OllamaChatModel` communicates with the local Ollama server.
+5. The model generates an answer, which the API returns as JSON.
 
-The answer travels back along the same path.
+**Request flow:** Client → `AiController` → `AiService` → `ChatClient` → `OllamaChatModel` → Ollama → Local model.
 
-## How Spring AI integrates with Ollama
+## Main Spring AI Concepts
 
-### ChatModel
-
-Spring AI's common interface for chat models. It takes a prompt and returns a model response, whichever provider is behind it.
-
-### OllamaChatModel
-
-The `ChatModel` implementation for Ollama. It turns Spring AI prompts into HTTP requests to the Ollama server and turns the replies back into Spring AI responses.
-
-### ChatClient
-
-A fluent API built on top of a `ChatModel`. This project calls `prompt()`, `user(question)`, `call()` and `content()`.
-
-### Spring Boot auto-configuration
-
-Spring Boot creates objects (beans) based on the libraries and settings it finds. With the Ollama starter present, it reads `application.properties` and creates an `OllamaChatModel` and a `ChatClient.Builder`. Spring passes the builder to the `AiService` constructor, which is constructor injection.
-
-## Project structure
-
-```text
-src/main/java/com/bontu/springai/
-  SpringAiApplication.java
-  controller/  AiController, ApiExceptionHandler
-  service/     AiService, AiServiceException
-  dto/         ChatRequest, ChatResponse
-src/main/resources/application.properties
-src/test/java/com/bontu/springai/
-```
-
-## Prerequisites
-
-- JDK 25, with `JAVA_HOME` pointing to it
-- Ollama
-- Internet access to download dependencies and the model
-
-## Ollama setup
-
-Install Ollama from https://ollama.com/download, open a new terminal, then:
-
-```powershell
-ollama --version
-ollama pull qwen2.5:0.5b
-ollama run qwen2.5:0.5b "Say hello"
-```
-
-Check the download with `ollama list`. This very small model suits limited hardware, but its answers can be inaccurate.
-
-The Windows app normally starts the server in the background. If it isn't running, use `ollama serve`.
+- **`ChatModel`:** Common interface for chat models.
+- **`OllamaChatModel`:** Ollama-specific implementation of `ChatModel`.
+- **`ChatClient`:** Fluent API used to send prompts and receive responses.
+- **Auto-configuration:** Spring Boot configures the Ollama model and `ChatClient.Builder` from the dependencies and application properties.
+- **Constructor injection:** Spring provides the `ChatClient.Builder` to `AiService` through its constructor.
 
 ## Configuration
 
-| Environment variable | Default |
-|---|---|
-| `OLLAMA_BASE_URL` | `http://localhost:11434` |
-| `OLLAMA_MODEL` | `qwen2.5:0.5b` |
+The model and Ollama server URL are configured in `src/main/resources/application.properties`:
 
-## Run and test
+```properties
+spring.ai.ollama.base-url=${OLLAMA_BASE_URL:http://localhost:11434}
+spring.ai.ollama.chat.model=${OLLAMA_MODEL:qwen2.5:0.5b}
+```
+
+## Setup and Run
+
+1. Install Ollama from https://ollama.com/download.
+2. Download and test the model:
+
+```powershell
+ollama pull qwen2.5:0.5b
+ollama run qwen2.5:0.5b
+```
+
+3. Run the project tests:
 
 ```powershell
 .\mvnw.cmd clean test
+```
+
+4. Start the Spring Boot application:
+
+```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-The automated tests use mocks, so they don't need Ollama.
+The Ollama server should be running locally at `http://localhost:11434`.
 
-## API
+## API Test
 
-`POST http://localhost:8080/api/ai/chat` with header `Content-Type: application/json`.
+**Endpoint:** `POST http://localhost:8080/api/ai/chat`
 
-In Postman, choose Body, raw, JSON:
+**Header:** `Content-Type: application/json`
+
+**Request body:**
 
 ```json
 {
@@ -121,22 +77,7 @@ In Postman, choose Body, raw, JSON:
 }
 ```
 
-Use the Postman desktop app, or Postman web with its Desktop Agent, to reach `localhost`. In PowerShell:
-
-```powershell
-Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/ai/chat `
-  -ContentType "application/json" `
-  -Body '{"question":"What is dependency injection?"}'
-```
-
-With curl in PowerShell:
-
-```powershell
-'{"question":"What is Java?"}' | curl.exe -i -X POST http://localhost:8080/api/ai/chat `
-  -H "Content-Type: application/json" --data-binary "@-"
-```
-
-Expected response shape (`200 OK`; the wording varies between runs):
+**Example response:**
 
 ```json
 {
@@ -144,47 +85,24 @@ Expected response shape (`200 OK`; the wording varies between runs):
 }
 ```
 
-| Status | Meaning |
-|---|---|
-| 200 | Answer returned |
-| 400 | Blank or missing question, or invalid JSON |
-| 503 | Ollama unreachable, model missing, or empty answer |
+The answer text is generated by the model and may differ between requests.
 
-## Troubleshooting
+## Screenshots
 
-| Problem | Fix |
-|---|---|
-| `ollama` not recognized | Finish installing, then restart the terminal or IntelliJ |
-| 503 response | Check the application log and run `ollama list` |
-| Port 8080 in use | Stop the other application, or set `$env:SERVER_PORT = "8081"` |
-| `JAVA_HOME` not set | Point it to your JDK 25 folder |
+The screenshots below are stored in `docs/screenshots/` and displayed here in the README.
 
-## Practical Demonstration and Screenshots
+### Ollama model test
 
-To be completed after Ollama is installed.
+![Ollama model test](docs/screenshots/ollama-model-test.png)
 
-### Ollama model running independently
+### Downloaded Ollama model
 
-_Screenshot pending._
+![Ollama model list](docs/screenshots/ollama-model-list.png)
 
-### Ollama model list
+### Spring Boot application running
 
-_Screenshot pending._
-
-### Spring Boot application starting
-
-_Screenshot pending._
+![Spring Boot startup](docs/screenshots/spring-boot-startup.png)
 
 ### Successful Postman request
 
-_Screenshot pending._
-
-### Successful response
-
-_Screenshot pending._
-
-## Development Notes and Issues Encountered
-
-| Issue | Cause | Solution |
-|---|---|---|
-| | | |
+![Successful Postman AI chat response](docs/screenshots/postman-ai-chat-success.png)
